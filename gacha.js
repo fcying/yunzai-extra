@@ -7,6 +7,9 @@ import { pathToFileURL } from "node:url"
 import { registerTelegramCommands } from "./telegram-commands.js"
 
 const projectRoot = process.cwd()
+const backupRetentionMs = 90 * 24 * 60 * 60 * 1000
+const minBackups = 5
+const poolFile = /^\d+\.json$/
 
 async function getExportLog() {
   const { default: ExportLog } = await import(
@@ -36,22 +39,73 @@ async function backupExistingRecords(userId, uid, gameFolder) {
     throw error
   }
 
-  const recordNames = names.filter(name => /^\d+\.json$/.test(name))
+  const recordNames = names.filter(name => poolFile.test(name))
   if (!recordNames.length) return false
 
-  const stamp = new Date().toISOString().replace(/[:.]/g, "-")
-  const backupDir = path.join(
-    projectRoot,
-    "data",
-    `${gameFolder}-backups`,
-    path.basename(String(userId)),
-    `${uid}-${stamp}`,
-  )
-  await fs.mkdir(backupDir, { recursive: true })
-  for (const name of recordNames) {
-    await fs.copyFile(path.join(sourceDir, name), path.join(backupDir, name))
+  const created = new Date()
+  const root = path.join(projectRoot, "data", `${gameFolder}-backups`)
+  const userDir = path.join(root, path.basename(String(userId)))
+  const backupDir = path.join(userDir, `${uid}-${backupStamp(created)}`)
+  await fs.mkdir(userDir, { recursive: true })
+  const stagingDir = await fs.mkdtemp(path.join(userDir, ".pending-"))
+  try {
+    for (const name of recordNames) {
+      await fs.copyFile(path.join(sourceDir, name), path.join(stagingDir, name))
+    }
+    await fs.rename(stagingDir, backupDir)
+  } catch (error) {
+    await fs.rm(stagingDir, { recursive: true, force: true })
+    throw error
+  }
+
+  try {
+    await cleanUserBackups(userDir, uid, created.getTime() - backupRetentionMs)
+  } catch (error) {
+    logger.warn(`清理 ${gameFolder} 过期备份失败 (${error.code}).`)
   }
   return backupDir
+}
+
+function backupStamp(date) {
+  return date.toISOString().replace(/[:.]/g, "-")
+}
+
+function backupTime(name) {
+  const match = /^\d{9,10}-(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/.exec(name)
+  if (!match) return NaN
+  const created = new Date(`${match[1]}:${match[2]}:${match[3]}.${match[4]}Z`)
+  if (!Number.isFinite(created.getTime()) || !name.endsWith(backupStamp(created))) return NaN
+  return created.getTime()
+}
+
+async function cleanUserBackups(userDir, uid, cutoff) {
+  const root = await fs.lstat(path.dirname(userDir))
+  const user = await fs.lstat(userDir)
+  if (!root.isDirectory() || !user.isDirectory()) return
+
+  const entries = await fs.readdir(userDir, { withFileTypes: true })
+  const backups = []
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !entry.name.startsWith(`${uid}-`)) continue
+    const time = backupTime(entry.name)
+    if (Number.isFinite(time)) backups.push({ name: entry.name, time })
+  }
+  if (backups.length <= minBackups || !backups.some(backup => backup.time < cutoff)) return
+
+  backups.sort((a, b) => b.time - a.time)
+  let kept = 0
+  for (const backup of backups) {
+    if (kept >= minBackups && backup.time >= cutoff) continue
+    const dir = path.join(userDir, backup.name)
+    const files = await fs.readdir(dir, { withFileTypes: true })
+    if (!files.length || !files.every(file => file.isFile() && poolFile.test(file.name))) continue
+    if (kept < minBackups) {
+      kept++
+      continue
+    }
+    for (const file of files) await fs.unlink(path.join(dir, file.name))
+    await fs.rmdir(dir)
+  }
 }
 
 async function withLocalFileServer(filePath, callback) {
@@ -81,7 +135,9 @@ async function withLocalFileServer(filePath, callback) {
 
 export async function updateGachaRecords(e, uid, link) {
   const backup = await backupExistingRecords(e.user_id, uid, "gachaJson")
-  if (backup) await e.reply("更新前已备份该 UID 的现有卡池记录.")
+  let progress = "正在更新抽卡记录..."
+  if (backup) progress = `已备份原有记录, ${progress}`
+  await e.reply(progress)
 
   const { default: GachaLog } = await import(
     pathToFileURL(path.join(projectRoot, "plugins/genshin/model/gachaLog.js")).href

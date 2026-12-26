@@ -19,6 +19,8 @@ git clone https://github.com/fcying/yunzai-extra.git plugins/yunzai-extra
 - 在 Telegram 私聊中直接发送 UIGF `.json` 文件导入, 或发送 `导入记录` 查看提示. 导入前会备份识别到的 UID 的现有卡池文件, 备份位于 Yunzai 的 `data/gachaJson-backups/` 或 `data/srJson-backups/`.
 - 发送 `导出记录` 或 `/gacha_export` 导出 UIGF v4 JSON; 发送 `导出记录v2` 导出 v2.3 JSON.
 
+仅在成功创建新备份后清理同一用户、同一游戏、同一 UID 的旧备份, 不运行定时任务. 最新 5 份始终保留 (含本次备份), 其余仅删除创建时间超过 90 天的备份. 保留期按备份时间计算, 不影响实际抽卡记录.
+
 请保留原始记录备份, 并确认导入文件的 UID 和数据正确. 不要分享账号 Cookie、Token 或含 `authkey` 的链接.
 
 ## 喵喵抽卡记录和统计长图
