@@ -56,8 +56,12 @@ export function mapTelegramCommand(e) {
   const match = /^[\/#]([a-z0-9_]+)(?:@([A-Za-z0-9_]+))?$/.exec(e.msg)
   if (!match) return
   if (match[2] && match[2].toLowerCase() !== e.bot.info?.username?.toLowerCase()) return
-  const message = commandMessages.get(match[1])
+  let message = commandMessages.get(match[1])
   if (!message) return
+  if (match[1] === "profile_update") {
+    const current = e.user?.getUidData("", "gs")
+    if (current?.type === "ck") message = "#米游社更新面板"
+  }
   e.msg = message
   e.original_msg = message
 }

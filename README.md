@@ -61,7 +61,7 @@ export const statCfg = {
 | `/gacha_export` | 导出祈愿记录 |
 | `/gacha_link` | 导出国服原神抽卡记录链接, 消息在 30 秒后尝试删除 |
 | `/gacha_update` | 更新国服原神抽卡记录 |
-| `/profile_update` | 更新角色面板 |
+| `/profile_update` | 当前原神 UID 已绑定 Cookie 时通过米游社更新全部角色面板, 否则更新游戏展柜中的角色 |
 | `/character_stats` | 练度统计 |
 | `/bind_uid` | 绑定原神 UID |
 | `/uid` | 查看已绑定的原神 UID; 发送 `/uid 序号` 切换 |
