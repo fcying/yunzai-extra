@@ -8,6 +8,7 @@ import {
 import { mapTelegramCommand, registerTelegramCommands } from "./telegram-commands.js"
 import { exportGachaLink, updateGacha } from "./gacha-link.js"
 import { qrLogin } from "./login.js"
+import { showCalendar } from "./calendar.js"
 
 const plugin = globalThis.plugin
 
@@ -28,6 +29,7 @@ export class YSGachaEnhancer extends plugin {
         { reg: "^[/#]gacha_link(?:@[A-Za-z0-9_]+)?(?:\\s+login)?$", fnc: "exportGachaLink" },
         { reg: "^[/#]gacha_update(?:@[A-Za-z0-9_]+)?(?:\\s+login)?$", fnc: "updateGacha" },
         { reg: "^[/#]ck_login(?:@[A-Za-z0-9_]+)?$", fnc: "qrLogin" },
+        { reg: "^[/#]calendar(?:@[A-Za-z0-9_]+)?$", fnc: "showCalendar" },
         { reg: "^#?导入抽卡JSON$", fnc: "importHelp" },
         { reg: "^$", fnc: "importTelegramJson", log: false },
       ],
@@ -80,6 +82,10 @@ export class YSGachaEnhancer extends plugin {
 
   async qrLogin() {
     return qrLogin(this.e)
+  }
+
+  async showCalendar() {
+    return showCalendar(this.e)
   }
 
   async importHelp() {

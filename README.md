@@ -50,6 +50,7 @@ export const statCfg = {
 | `/miao_help` | 喵喵帮助 |
 | `/miao_settings` | 喵喵配置, 仅主人可用 |
 | `/miao_profile_service` | 原神面板服务设置, 仅主人可用 |
+| `/calendar` | 米游社最新一期原神版本活动速览图和原帖链接, 无需绑定账号 |
 | `/record_gacha_character` | 角色抽卡记录 |
 | `/record_gacha_weapon` | 武器抽卡记录 |
 | `/record_gacha_standard` | 常驻抽卡记录 |
@@ -78,6 +79,8 @@ export const statCfg = {
 
 发送 `/bind_uid` 后按提示输入原神 UID, 或直接发送 `/bind_uid 你的UID`.
 
+`/calendar` 显示官方已公布的当期活动时间, 包括尚未开始的活动, 不受喵喵 `#日历` 的 13 天窗口限制. 官方分期发布, 不代表整个版本的全部安排. 图片发送失败时可打开原帖查看.
+
 面板服务设置示例: `/miao_profile_service 2` 选择 Enka, `/miao_profile_service 112` 分别设置国服、B服和外服. 单独发送 `/miao_profile_service` 查看参数说明, 不会修改配置. 设置操作由喵喵插件检查主人权限.
 
 申请主人权限时, 需从 Yunzai 终端获取验证码并在同一私聊中发送. 不要分享验证码.
@@ -90,4 +93,5 @@ Yunzai 原生主程序更新会先还原 `package.json` 和 `pnpm-workspace.yaml
 - `gacha.js`: 祈愿记录导入、导出和备份.
 - `gacha-link.js`: 抽卡链接生成和记录更新.
 - `login.js`: 米游社扫码登录、Cookie 绑定和 stoken 保存.
+- `calendar.js`: 米游社原神版本活动速览.
 - `telegram-commands.js`: Telegram 命令菜单注册和消息映射.

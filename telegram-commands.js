@@ -4,6 +4,7 @@ const commands = [
   { command: "miao_help", description: "喵喵帮助", message: "#喵喵帮助" },
   { command: "miao_settings", description: "喵喵配置 (仅主人)", message: "#喵喵设置" },
   { command: "miao_profile_service", description: "设置原神面板服务 (仅主人)" },
+  { command: "calendar", description: "原神版本活动速览" },
   { command: "record_gacha_character", description: "角色抽卡记录", message: "角色记录" },
   { command: "record_gacha_weapon", description: "武器抽卡记录", message: "武器记录" },
   { command: "record_gacha_standard", description: "常驻抽卡记录", message: "常驻记录" },
